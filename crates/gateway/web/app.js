@@ -1,7 +1,7 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const H = { "x-requested-with": "wecom-gateway" };
+const H = { "x-requested-with": "wenexus" };
 let ME = null, CFG = null;
 const t = (ms) => ms ? new Date(ms).toLocaleString("zh-CN", { hour12: false }) : "-";
 

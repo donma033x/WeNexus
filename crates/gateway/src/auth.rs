@@ -104,8 +104,8 @@ pub async fn principal(st: &St, h: &HeaderMap) -> R<Principal> {
         return Err(ApiError::unauthorized());
     }
     let Some(tok) = cookie_value(h, COOKIE) else { return Err(ApiError::unauthorized()) };
-    if h.get("x-requested-with").and_then(|v| v.to_str().ok()) != Some("wecom-gateway") {
-        return Err(ApiError::new(403, "CSRF", "缺少 X-Requested-With: wecom-gateway 头", "控制台请求必须带这个头"));
+    if h.get("x-requested-with").and_then(|v| v.to_str().ok()) != Some("wenexus") {
+        return Err(ApiError::new(403, "CSRF", "缺少 X-Requested-With: wenexus 头", "控制台请求必须带这个头"));
     }
     let row = st
         .db

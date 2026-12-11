@@ -473,7 +473,7 @@ async fn callback_verify_receive_dedup_webhook_retry_and_media() {
     assert_eq!(ev["msg_type"], "text");
     assert_eq!(ev["from_user"], "alice");
     assert_eq!(ev["content"], "你好 <b>&</b>");
-    let sig_h = headers["x-wecom-gateway-signature"].to_str().unwrap();
+    let sig_h = headers["x-wenexus-signature"].to_str().unwrap();
     let (t, v1) = sig_h.split_once(",v1=").unwrap();
     let ts = t.strip_prefix("t=").unwrap();
     assert_eq!(v1, gateway::secure::hmac_sha256_hex(b"hooksecret", format!("{ts}.{body}").as_bytes()));
@@ -538,7 +538,7 @@ async fn health_and_metrics() {
     assert!(oa["paths"]["/v1/messages"]["post"].is_object() && oa["paths"]["/hook/{source}"].is_object());
     assert_eq!(e.c.get(format!("{}/readyz", e.gw)).send().await.unwrap().status(), 200);
     let m = e.c.get(format!("{}/metrics", e.gw)).send().await.unwrap().text().await.unwrap();
-    assert!(m.contains("wecom_gateway_outbox_queued 0"));
+    assert!(m.contains("wenexus_outbox_queued 0"));
 }
 
 // ---------------------------------------------------------------- robot channel
@@ -624,12 +624,12 @@ async fn console_accounts_sessions_and_scoping() {
     // CSRF header required for cookie auth
     let r = c.get(url("/auth/me")).header("cookie", &owner).send().await.unwrap();
     assert_eq!(r.status(), 403);
-    let r = c.get(url("/auth/me")).header("cookie", &owner).header("x-requested-with", "wecom-gateway").send().await.unwrap();
+    let r = c.get(url("/auth/me")).header("cookie", &owner).header("x-requested-with", "wenexus").send().await.unwrap();
     assert_eq!(r.json::<Value>().await.unwrap()["email"], "a@x.io");
 
     // member creates an app; owner sees it; a second member would not
     let mk = |cookie: &str, path: &str, body: Value| {
-        c.post(url(path)).header("cookie", cookie.to_string()).header("x-requested-with", "wecom-gateway").json(&body).send()
+        c.post(url(path)).header("cookie", cookie.to_string()).header("x-requested-with", "wenexus").json(&body).send()
     };
     let r = mk(&member, "/admin/v1/apps", json!({"name": "m", "corp_id": CORP, "agent_id": 5, "secret": "s"})).await.unwrap();
     assert_eq!(r.status(), 201);
@@ -637,7 +637,7 @@ async fn console_accounts_sessions_and_scoping() {
     let list = |cookie: String| {
         let c = c.clone();
         let u = url("/admin/v1/apps");
-        async move { c.get(u).header("cookie", cookie).header("x-requested-with", "wecom-gateway").send().await.unwrap().json::<Value>().await.unwrap()["apps"].as_array().unwrap().len() }
+        async move { c.get(u).header("cookie", cookie).header("x-requested-with", "wenexus").send().await.unwrap().json::<Value>().await.unwrap()["apps"].as_array().unwrap().len() }
     };
     assert_eq!(list(owner.clone()).await, 1);
     assert_eq!(list(member.clone()).await, 1);
@@ -646,11 +646,11 @@ async fn console_accounts_sessions_and_scoping() {
     let oid = r.json::<Value>().await.unwrap()["id"].as_str().unwrap().to_string();
     assert_eq!(list(owner.clone()).await, 2);
     assert_eq!(list(member.clone()).await, 1);
-    let r = c.get(url(&format!("/admin/v1/apps/{oid}"))).header("cookie", &member).header("x-requested-with", "wecom-gateway").send().await.unwrap();
+    let r = c.get(url(&format!("/admin/v1/apps/{oid}"))).header("cookie", &member).header("x-requested-with", "wenexus").send().await.unwrap();
     assert_eq!(r.status(), 404);
     let r = mk(&member, &format!("/admin/v1/apps/{oid}/keys"), json!({"name": "k"})).await.unwrap();
     assert_eq!(r.status(), 404);
-    let r = c.get(url(&format!("/admin/v1/apps/{app_id}"))).header("cookie", &member).header("x-requested-with", "wecom-gateway").send().await.unwrap();
+    let r = c.get(url(&format!("/admin/v1/apps/{app_id}"))).header("cookie", &member).header("x-requested-with", "wenexus").send().await.unwrap();
     assert_eq!(r.status(), 200);
 
     // login / logout
@@ -661,7 +661,7 @@ async fn console_accounts_sessions_and_scoping() {
     let again = cookie_of(&r);
     let r = c.post(url("/auth/logout")).header("cookie", &again).send().await.unwrap();
     assert_eq!(r.status(), 204);
-    let r = c.get(url("/auth/me")).header("cookie", &again).header("x-requested-with", "wecom-gateway").send().await.unwrap();
+    let r = c.get(url("/auth/me")).header("cookie", &again).header("x-requested-with", "wenexus").send().await.unwrap();
     assert_eq!(r.status(), 401);
     // throttle after repeated failures
     for _ in 0..10 {
@@ -763,7 +763,7 @@ async fn oidc_login_flow_and_binding_policy() {
     assert!(*idp.verifier_seen.lock().unwrap(), "PKCE verifier sent to token endpoint");
     let cookie = cookie_of(&r);
     assert!(!cookie.is_empty(), "session cookie issued: {:?}", r.headers());
-    let me: Value = c.get(format!("{gw}/auth/me")).header("cookie", &cookie).header("x-requested-with", "wecom-gateway").send().await.unwrap().json().await.unwrap();
+    let me: Value = c.get(format!("{gw}/auth/me")).header("cookie", &cookie).header("x-requested-with", "wenexus").send().await.unwrap().json().await.unwrap();
     assert_eq!((me["email"].as_str(), me["role"].as_str()), (Some("sso@corp.io"), Some("superadmin")));
     // same identity again -> same user, no duplicate
     let r = login(&c, &gw, &idp, "sub-1", "sso@corp.io").await;
@@ -776,7 +776,7 @@ async fn oidc_login_flow_and_binding_policy() {
     // new person is auto-created as member
     let r = login(&c, &gw, &idp, "sub-3", "other@corp.io").await;
     let ck = cookie_of(&r);
-    let me: Value = c.get(format!("{gw}/auth/me")).header("cookie", &ck).header("x-requested-with", "wecom-gateway").send().await.unwrap().json().await.unwrap();
+    let me: Value = c.get(format!("{gw}/auth/me")).header("cookie", &ck).header("x-requested-with", "wenexus").send().await.unwrap().json().await.unwrap();
     assert_eq!(me["role"], "member");
     // forged state is rejected
     let r = c.get(format!("{gw}/auth/oidc/callback")).query(&[("code", "c1"), ("state", "x")]).header("cookie", "wg_oidc=00.00").send().await.unwrap();
@@ -807,7 +807,7 @@ async fn settings_users_audit_and_ssrf_guard() {
     let member = cookie_of(&r);
     let mid = r.json::<Value>().await.unwrap()["id"].as_str().unwrap().to_string();
     let call = |m: reqwest::Method, cookie: &str, path: &str, body: Option<Value>| {
-        let mut rb = c.request(m, url(path)).header("cookie", cookie.to_string()).header("x-requested-with", "wecom-gateway");
+        let mut rb = c.request(m, url(path)).header("cookie", cookie.to_string()).header("x-requested-with", "wenexus");
         if let Some(b) = body {
             rb = rb.json(&b);
         }
@@ -869,7 +869,7 @@ async fn oidc_configured_from_console_hot_reload() {
     let owner = cookie_of(&c.post(url("/auth/register")).json(&json!({"email": "o@x.io", "password": "correct-horse-1"})).send().await.unwrap());
     let member = cookie_of(&c.post(url("/auth/register")).json(&json!({"email": "m@x.io", "password": "correct-horse-2"})).send().await.unwrap());
     let call = |m: reqwest::Method, ck: &str, path: &str, body: Option<Value>| {
-        let mut rb = c.request(m, url(path)).header("cookie", ck.to_string()).header("x-requested-with", "wecom-gateway");
+        let mut rb = c.request(m, url(path)).header("cookie", ck.to_string()).header("x-requested-with", "wenexus");
         if let Some(b) = body {
             rb = rb.json(&b);
         }
@@ -971,7 +971,7 @@ async fn wecom_scan_login_approval_and_superadmin_rules() {
     let url = |p: &str| format!("{}{}", e.gw, p);
     use reqwest::Method as M;
     let call = |m: M, ck: &str, path: &str, body: Option<Value>| {
-        let mut rb = c.request(m, url(path)).header("cookie", ck.to_string()).header("x-requested-with", "wecom-gateway");
+        let mut rb = c.request(m, url(path)).header("cookie", ck.to_string()).header("x-requested-with", "wenexus");
         if let Some(b) = body {
             rb = rb.json(&b);
         }

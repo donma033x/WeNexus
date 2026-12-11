@@ -232,7 +232,7 @@ async fn notify_pending(st: &St, name: &str, userid: &str) {
         .unwrap_or_default();
     let to: Vec<String> = rows.iter().map(|r| db::s(r, "sub")).collect();
     let who = if name == userid { userid.to_string() } else { format!("{name}（{userid}）") };
-    send_text(st, &to, &format!("【WeCom Gateway】{who} 申请登录控制台，等待审批。\n打开 {}/#/users 批准或拒绝。", st.cfg.public_base.trim_end_matches('/'))).await;
+    send_text(st, &to, &format!("【WeNexus】{who} 申请登录控制台，等待审批。\n打开 {}/#/users 批准或拒绝。", st.cfg.public_base.trim_end_matches('/'))).await;
 }
 
 /// Best-effort alert that an app hit errcode 60020 (egress IP not in its trusted list).
@@ -245,14 +245,14 @@ pub async fn notify_ip_untrusted(st: &St) {
         .await
         .unwrap_or_default();
     let to: Vec<String> = rows.iter().map(|r| db::s(r, "sub")).collect();
-    send_text(st, &to, &format!("【WeCom Gateway】一个应用的企业微信出口 IP 不在可信列表里（60020），消息发不出去。\n打开 {}/#/settings 看当前出口 IP，把它加进企业微信后台对应应用的「企业可信 IP」。", st.cfg.public_base.trim_end_matches('/'))).await;
+    send_text(st, &to, &format!("【WeNexus】一个应用的企业微信出口 IP 不在可信列表里（60020），消息发不出去。\n打开 {}/#/settings 看当前出口 IP，把它加进企业微信后台对应应用的「企业可信 IP」。", st.cfg.public_base.trim_end_matches('/'))).await;
 }
 
 /// Tell the member the outcome (only when they have a WeCom identity, i.e. came in through scan login).
 pub async fn notify_decision(st: &St, uid: &str, approved: bool) {
     let Some(c) = load(st).await.filter(|c| c.enabled && c.notify) else { return };
     let Ok(Some(r)) = st.db.one("SELECT sub FROM identities WHERE issuer = ? AND user_id = ?", p![issuer(&c), uid]).await else { return };
-    let text = if approved { format!("【WeCom Gateway】你的登录申请已通过，现在可以扫码登录：{}", st.cfg.public_base.trim_end_matches('/')) } else { "【WeCom Gateway】你的登录申请未通过。".to_string() };
+    let text = if approved { format!("【WeNexus】你的登录申请已通过，现在可以扫码登录：{}", st.cfg.public_base.trim_end_matches('/')) } else { "【WeNexus】你的登录申请未通过。".to_string() };
     send_text(st, &[db::s(&r, "sub")], &text).await;
 }
 

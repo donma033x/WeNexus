@@ -38,7 +38,7 @@ Package: wenexus
 Version: $VER
 Architecture: $arch
 Maintainer: WeNexus maintainers
-Description: WeCom gateway - single static binary, web console embedded
+Description: WeNexus - single static binary, web console embedded
 EOF2
   dpkg-deb --build --root-owner-group "$d" "$OUT/wenexus_${VER}_${arch}.deb" >/dev/null
   rm -rf "$d"
@@ -53,13 +53,13 @@ mk_rpm() { # arch binary
 Name: wenexus
 Version: $VER
 Release: 1
-Summary: WeCom gateway - single static binary, web console embedded
+Summary: WeNexus - single static binary, web console embedded
 License: MIT
 Source0: wenexus
 %global __strip /bin/true
 %define debug_package %{nil}
 %description
-WeCom gateway, single static binary, web console embedded.
+WeNexus, single static binary, web console embedded.
 %install
 mkdir -p %{buildroot}/usr/local/bin
 cp %{SOURCE0} %{buildroot}/usr/local/bin/wenexus

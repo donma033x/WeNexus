@@ -68,7 +68,7 @@ Postgres 说明：代码路径完整（占位符改写、BYTEA DDL、SKIP LOCKED
 
 ## 6. 事件转发
 
-入站事件异步投递到应用的 `event_webhook_url`：JSON `{event_id, app_id, msg_type, event, from_user, create_time, msg_id, agent_id, content, fields, media}`；头 `X-Wecom-Gateway-Signature: t=<秒>,v1=<hmac_sha256(secret, "t.body")>`、`X-Wecom-Gateway-Event`。2xx 成功；否则退避 5/15/60/300/900/3600s，默认 8 次后 dead，可重放。含 MediaId 的消息先 `media/get` 落盘，再带 `media.download_url` 投递。没配 webhook 的应用进入拉取模式（state=stored）。
+入站事件异步投递到应用的 `event_webhook_url`：JSON `{event_id, app_id, msg_type, event, from_user, create_time, msg_id, agent_id, content, fields, media}`；头 `X-wenexus-Signature: t=<秒>,v1=<hmac_sha256(secret, "t.body")>`、`X-wenexus-Event`。2xx 成功；否则退避 5/15/60/300/900/3600s，默认 8 次后 dead，可重放。含 MediaId 的消息先 `media/get` 落盘，再带 `media.download_url` 投递。没配 webhook 的应用进入拉取模式（state=stored）。
 
 ## 7. 媒体
 

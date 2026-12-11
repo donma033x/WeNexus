@@ -242,10 +242,10 @@ async fn process(st: &St, row: AnyRow) {
         Ok(x) => x,
         Err(e) => { fail(st, &id, attempts, format!("webhook: {e}")).await; return; }
     };
-    let mut req = http.post(purl).header("content-type", "application/json").header("x-wecom-gateway-event", &id);
+    let mut req = http.post(purl).header("content-type", "application/json").header("x-wenexus-event", &id);
     if let Some(secret) = app.hook_secret(st) {
         let sig = secure::hmac_sha256_hex(secret.as_bytes(), format!("{ts}.{body}").as_bytes());
-        req = req.header("x-wecom-gateway-signature", format!("t={ts},v1={sig}"));
+        req = req.header("x-wenexus-signature", format!("t={ts},v1={sig}"));
     }
     match req.body(body).send().await {
         Ok(r) if r.status().is_success() => {
@@ -313,10 +313,10 @@ pub async fn deliver_sync(st: &St, app: &AppRow, inbox_id: &str, wait: Duration)
         Ok(x) => x,
         Err(e) => { let m = format!("webhook: {e}"); fail(st, inbox_id, attempts, m.clone()).await; return Err(m); }
     };
-    let mut req = http.post(purl).timeout(wait).header("content-type", "application/json").header("x-wecom-gateway-event", inbox_id).header("x-wecom-gateway-sync", "1");
+    let mut req = http.post(purl).timeout(wait).header("content-type", "application/json").header("x-wenexus-event", inbox_id).header("x-wenexus-sync", "1");
     if let Some(secret) = app.hook_secret(st) {
         let sig = secure::hmac_sha256_hex(secret.as_bytes(), format!("{ts}.{body}").as_bytes());
-        req = req.header("x-wecom-gateway-signature", format!("t={ts},v1={sig}"));
+        req = req.header("x-wenexus-signature", format!("t={ts},v1={sig}"));
     }
     match req.body(body).send().await {
         Ok(r) if r.status().is_success() => {

@@ -257,17 +257,17 @@ async fn metrics(State(st): State<St>) -> R<Response> {
     let g = |k: &str, v: i64| format!("# TYPE {k} gauge\n{k} {v}\n");
     let c = |k: &str, v: u64| format!("# TYPE {k} counter\n{k} {v}\n");
     let mut out = String::new();
-    out += &c("wecom_gateway_enqueued_total", m.enqueued.load(Ordering::Relaxed));
-    out += &c("wecom_gateway_sent_total", m.sent.load(Ordering::Relaxed));
-    out += &c("wecom_gateway_failed_total", m.failed.load(Ordering::Relaxed));
-    out += &c("wecom_gateway_retried_total", m.retried.load(Ordering::Relaxed));
-    out += &c("wecom_gateway_inbound_total", m.inbound.load(Ordering::Relaxed));
-    out += &c("wecom_gateway_hook_delivered_total", m.hook_delivered.load(Ordering::Relaxed));
-    out += &c("wecom_gateway_hook_dead_total", m.hook_dead.load(Ordering::Relaxed));
-    out += &g("wecom_gateway_outbox_queued", st.db.count("SELECT COUNT(*) FROM outbox WHERE state = 'queued'", vec![]).await?);
-    out += &g("wecom_gateway_outbox_dead", st.db.count("SELECT COUNT(*) FROM outbox WHERE state = 'dead'", vec![]).await?);
-    out += &g("wecom_gateway_inbox_pending", st.db.count("SELECT COUNT(*) FROM inbox WHERE state = 'pending'", vec![]).await?);
-    out += &g("wecom_gateway_inbox_dead", st.db.count("SELECT COUNT(*) FROM inbox WHERE state = 'dead'", vec![]).await?);
+    out += &c("wenexus_enqueued_total", m.enqueued.load(Ordering::Relaxed));
+    out += &c("wenexus_sent_total", m.sent.load(Ordering::Relaxed));
+    out += &c("wenexus_failed_total", m.failed.load(Ordering::Relaxed));
+    out += &c("wenexus_retried_total", m.retried.load(Ordering::Relaxed));
+    out += &c("wenexus_inbound_total", m.inbound.load(Ordering::Relaxed));
+    out += &c("wenexus_hook_delivered_total", m.hook_delivered.load(Ordering::Relaxed));
+    out += &c("wenexus_hook_dead_total", m.hook_dead.load(Ordering::Relaxed));
+    out += &g("wenexus_outbox_queued", st.db.count("SELECT COUNT(*) FROM outbox WHERE state = 'queued'", vec![]).await?);
+    out += &g("wenexus_outbox_dead", st.db.count("SELECT COUNT(*) FROM outbox WHERE state = 'dead'", vec![]).await?);
+    out += &g("wenexus_inbox_pending", st.db.count("SELECT COUNT(*) FROM inbox WHERE state = 'pending'", vec![]).await?);
+    out += &g("wenexus_inbox_dead", st.db.count("SELECT COUNT(*) FROM inbox WHERE state = 'dead'", vec![]).await?);
     Ok(([(header::CONTENT_TYPE, "text/plain; version=0.0.4")], out).into_response())
 }
 
