@@ -790,7 +790,7 @@ async fn console_is_embedded() {
     let gw = serve(api::router(AppState::new(cfg).await.unwrap())).await;
     let r = reqwest::get(format!("{gw}/")).await.unwrap();
     assert_eq!(r.status(), 200);
-    assert!(r.text().await.unwrap().contains("WeCom Gateway"));
+    assert!(r.text().await.unwrap().contains("<title>WeNexus</title>"));
     let r = reqwest::get(format!("{gw}/console/app.js")).await.unwrap();
     assert!(r.headers()["content-type"].to_str().unwrap().contains("javascript"));
     assert_eq!(reqwest::get(format!("{gw}/console/nope.js")).await.unwrap().status(), 404);
