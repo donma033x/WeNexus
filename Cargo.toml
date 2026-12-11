@@ -1,0 +1,8 @@
+[workspace]
+resolver = "2"
+members = ["crates/wecom-crypto", "crates/wecom-client", "crates/gateway"]
+
+[workspace.package]
+edition = "2021"
+version = "0.9.0"
+license = "MIT"

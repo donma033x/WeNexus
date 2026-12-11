@@ -1,0 +1,10 @@
+services:
+  gateway:
+    build: {context: ., target: small}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:///data/gateway.db?mode=rwc
+      MEDIA_DIR: /data/media
+    ports: ["127.0.0.1:${HOST_PORT:-18090}:8080"]
+    volumes: ["./data:/data"]
