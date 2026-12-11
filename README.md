@@ -30,7 +30,7 @@ docker compose up -d --build
 
 打开 `http://127.0.0.1:18090` 创建管理员账号，再用「接入向导」添加通道。接收回调时，请配置可被企业微信访问的 HTTPS 地址，并更新 `.env` 中的 `PUBLIC_BASE_URL`。更多配置见 [`.env.example`](.env.example)。
 
-不使用 Docker？[Releases](https://github.com/donma033x/WeNexus/releases) 提供 Linux（x86_64 / ARM64）单文件、DEB、RPM，以及 Windows x86_64 可执行文件和各包的校验和。
+不使用 Docker？[Releases](https://github.com/donma033x/WeNexus/releases) 提供 Linux（x86_64 / ARM64）单文件、DEB、RPM，以及 macOS（Intel / Apple Silicon）和 Windows（x86_64 / ARM64）可执行文件和各包的校验和。
 
 ## 发送消息
 
@@ -55,4 +55,4 @@ curl -fsS 'http://127.0.0.1:18090/v1/messages?wait=5' \
 
 **WeChat Customer Service (kf)** is implemented but has not been verified end to end with a real service account. If you try it, share your experience in [Issues](https://github.com/donma033x/WeNexus/issues). Do not include credentials or personal data.
 
-Run the [Docker Compose quickstart](#快速开始) and open `http://127.0.0.1:18090`. Create the first admin locally before exposing the service, then add a channel in the setup wizard. To receive callbacks, set `PUBLIC_BASE_URL` to an HTTPS address WeCom can reach. See [`.env.example`](.env.example) for settings and [Releases](https://github.com/donma033x/WeNexus/releases) for Linux x86_64/ARM64 binaries, DEB and RPM packages, and Windows x86_64 binaries. The API spec is at `/openapi.json`.
+Run the [Docker Compose quickstart](#快速开始) and open `http://127.0.0.1:18090`. Create the first admin locally before exposing the service, then add a channel in the setup wizard. To receive callbacks, set `PUBLIC_BASE_URL` to an HTTPS address WeCom can reach. See [`.env.example`](.env.example) for settings and [Releases](https://github.com/donma033x/WeNexus/releases) for Linux x86_64/ARM64 binaries, DEB and RPM packages, macOS Intel and Apple Silicon binaries, and Windows x86_64/ARM64 binaries. The API spec is at `/openapi.json`.

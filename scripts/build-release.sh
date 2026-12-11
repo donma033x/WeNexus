@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Build packages for the host's native Linux architecture. x86_64 also builds Windows x64.
+# Build packages for the host's native Linux architecture.
 # Run on each architecture: docker run --rm -v "$PWD:/src" -w /src rust:1-bookworm bash scripts/build-release.sh
 set -euo pipefail
 VER=$(awk -F'"' '/^version = / {print $2; exit}' Cargo.toml)
 ARCH=$(uname -m)
 case "$ARCH" in
-  x86_64) DEB_ARCH=amd64; PORT=18098; EXTRA=(gcc-mingw-w64-x86-64 zip);;
-  aarch64) DEB_ARCH=arm64; PORT=18099; EXTRA=();;
+  x86_64) DEB_ARCH=amd64; PORT=18098;;
+  aarch64) DEB_ARCH=arm64; PORT=18099;;
   *) echo "Unsupported release build host: $ARCH" >&2; exit 1;;
 esac
 printf 'Building %s natively on %s\n' "$VER" "$ARCH"
 apt_opts=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
 apt-get "${apt_opts[@]}" update -qq >/dev/null
-apt-get "${apt_opts[@]}" install -y -qq --no-install-recommends musl-tools rpm curl ca-certificates file binutils "${EXTRA[@]}" >/dev/null
+apt-get "${apt_opts[@]}" install -y -qq --no-install-recommends musl-tools rpm curl ca-certificates file binutils >/dev/null
 mkdir -p out
 OUT=$(mktemp -d "$PWD/out/.build-${ARCH}.XXXXX")
 trap 'rm -rf -- "$OUT"' EXIT
@@ -105,17 +105,6 @@ smoke() ( # binary port
   exit 1
 )
 smoke "$OUT/$linux" "$PORT"
-if [ "$ARCH" = x86_64 ]; then
-  windows_target=x86_64-pc-windows-gnu
-  rustup target add "$windows_target"
-  CC_x86_64_pc_windows_gnu=x86_64-w64-mingw32-gcc \
-    CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
-    cargo build --locked --release -p gateway --target "$windows_target"
-  windows=wenexus-x86_64-windows.exe
-  install -m 755 "target/$windows_target/release/wenexus.exe" "$OUT/$windows"
-  file "$OUT/$windows" | tee /dev/stderr | grep -E 'PE32\+.*x86-64'
-  (cd "$OUT" && zip -q wenexus-x86_64-windows.zip "$windows")
-fi
 # Only publish fully built and checked files to the caller's output directory.
 install -d "out/$ARCH"
 mv -f "$OUT"/* "out/$ARCH/"
