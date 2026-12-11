@@ -18,8 +18,7 @@ OUT=$(mktemp -d "$PWD/out/.build-${ARCH}.XXXXX")
 trap 'rm -rf -- "$OUT"' EXIT
 linux_target="$ARCH-unknown-linux-musl"
 rustup target add "$linux_target"
-CC=musl-gcc CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=musl-gcc \
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER=musl-gcc \
+env "CC_${linux_target//-/_}=musl-gcc" RUSTFLAGS="-C target-feature=+crt-static" \
   cargo build --locked --release -p gateway --target "$linux_target"
 linux="wenexus-$ARCH-linux-musl"
 install -m 755 "target/$linux_target/release/wenexus" "$OUT/$linux"
