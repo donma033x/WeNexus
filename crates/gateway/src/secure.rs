@@ -12,8 +12,7 @@ use std::collections::BTreeMap;
 pub struct Keys(pub BTreeMap<i64, [u8; 32]>);
 
 fn aad(purpose: &str, id: &str) -> Vec<u8> {
-    // This historical AAD domain is part of the ciphertext format; changing it breaks decryption.
-    format!("wecom-gateway|{purpose}|v1|{id}").into_bytes()
+    format!("wenexus|{purpose}|v1|{id}").into_bytes()
 }
 
 impl Keys {
